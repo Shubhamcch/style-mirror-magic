@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Download, Share2, RotateCcw } from "lucide-react";
+import AccessoryTryOn from "./AccessoryTryOn";
 
 interface ResultComparisonProps {
   originalImage: string;
@@ -14,12 +15,17 @@ const ResultComparison = ({
   onReset,
 }: ResultComparisonProps) => {
   const [showOriginal, setShowOriginal] = useState(false);
+  const [currentResult, setCurrentResult] = useState(resultImage);
 
   const handleDownload = () => {
     const link = document.createElement("a");
-    link.href = resultImage;
+    link.href = currentResult;
     link.download = "mirrorverse-try-on.png";
     link.click();
+  };
+
+  const handleAccessoryUpdate = (newImage: string) => {
+    setCurrentResult(newImage);
   };
 
   return (
@@ -39,7 +45,7 @@ const ResultComparison = ({
           <h3 className="text-sm font-medium text-primary">Try-On Result</h3>
           <div className="aspect-[3/4] rounded-2xl overflow-hidden border-2 border-primary/50 bg-card relative group">
             <img
-              src={showOriginal ? originalImage : resultImage}
+              src={showOriginal ? originalImage : currentResult}
               alt="Result"
               className="w-full h-full object-cover transition-opacity"
             />
@@ -71,6 +77,12 @@ const ResultComparison = ({
           Try Another
         </Button>
       </div>
+
+      {/* Accessory Try-On Section */}
+      <AccessoryTryOn 
+        outfitResultImage={currentResult} 
+        onUpdateResult={handleAccessoryUpdate}
+      />
     </div>
   );
 };
