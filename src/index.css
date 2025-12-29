@@ -11,7 +11,7 @@ All colors MUST be HSL.
 
 @layer base {
   :root {
-    --background: 240 4% 95%;
+    --background: 210 100% 97%;
     --foreground: 240 5% 10%;
 
     --card: 0 0% 98%;

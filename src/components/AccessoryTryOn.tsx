@@ -2,15 +2,17 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { accessoryRecommendations } from "@/lib/tryOnApi";
 import { supabase } from "@/integrations/supabase/client";
-import { Loader2, Sparkles, Upload, X } from "lucide-react";
+import { Loader2, Sparkles, Upload, X, Undo2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
 interface AccessoryTryOnProps {
   outfitResultImage: string;
   onUpdateResult: (newImage: string) => void;
+  onUndo: () => void;
+  canUndo: boolean;
 }
 
-const AccessoryTryOn = ({ outfitResultImage, onUpdateResult }: AccessoryTryOnProps) => {
+const AccessoryTryOn = ({ outfitResultImage, onUpdateResult, onUndo, canUndo }: AccessoryTryOnProps) => {
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
   const [accessoryImage, setAccessoryImage] = useState<File | null>(null);
   const [accessoryPreview, setAccessoryPreview] = useState<string>("");
@@ -98,6 +100,17 @@ const AccessoryTryOn = ({ outfitResultImage, onUpdateResult }: AccessoryTryOnPro
         <p className="text-muted-foreground">
           Try on watches, shoes, jewelry and more on your new outfit
         </p>
+        {canUndo && (
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={onUndo}
+            className="mt-4"
+          >
+            <Undo2 className="w-4 h-4 mr-2" />
+            Undo Last Accessory
+          </Button>
+        )}
       </div>
 
       {/* Accessory Categories */}
