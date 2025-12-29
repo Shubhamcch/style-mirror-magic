@@ -38,52 +38,28 @@ serve(async (req) => {
     // Build the prompt based on mode
     let prompt: string;
     if (mode === "accessory") {
-      const accessoryPrompts: Record<string, string> = {
-        watches: `You are an expert image editor. Add the watch from the second image onto the person's wrist in the first image.
+      // Universal accessory prompt that works regardless of category mismatch
+      prompt = `You are an expert image editor specializing in fashion and accessories. Your task is to add the accessory shown in the second image onto the person in the first image.
 
 CRITICAL INSTRUCTIONS:
-1. Keep the person, their outfit, pose, and background EXACTLY the same
-2. Add the watch naturally on the visible wrist
-3. Scale and angle the watch appropriately for the wrist
-4. Maintain realistic lighting and shadows on the watch
-5. The result should look like a real photograph`,
-        belts: `You are an expert image editor. Add the belt from the second image around the person's waist in the first image.
+1. IDENTIFY what accessory is in the second image (could be sunglasses, watch, jewelry, shoes, belt, bag, hat, scarf, or any other accessory)
+2. ADD that accessory naturally to the appropriate location on the person:
+   - Sunglasses/glasses → on the face
+   - Watch/bracelet → on the wrist
+   - Necklace/chain → around the neck
+   - Earrings → on the ears
+   - Ring → on a finger
+   - Belt → around the waist
+   - Shoes/footwear → on the feet
+   - Bag/purse → being held or on shoulder
+   - Hat/cap → on the head
+   - Scarf → around the neck/shoulders
+3. Keep the person, their existing outfit, pose, and background EXACTLY the same
+4. Scale and position the accessory naturally for the person's body
+5. Maintain realistic lighting, shadows, and reflections
+6. The result must look like a real photograph, not an overlay
 
-CRITICAL INSTRUCTIONS:
-1. Keep the person, their outfit (except waist area), pose, and background EXACTLY the same
-2. Add the belt naturally around the waist area
-3. The belt should look properly worn with the outfit
-4. Maintain realistic lighting and shadows`,
-        shoes: `You are an expert image editor. Replace or add the footwear from the second image onto the person's feet in the first image.
-
-CRITICAL INSTRUCTIONS:
-1. Keep the person, their outfit (except feet), pose, and background EXACTLY the same
-2. Replace any existing footwear with the shoes from the second image
-3. Scale and position the shoes correctly on both feet
-4. Maintain realistic lighting, shadows, and perspective`,
-        jewelry: `You are an expert image editor. Add the jewelry from the second image onto the person in the first image.
-
-CRITICAL INSTRUCTIONS:
-1. Keep the person, their outfit, pose, and background EXACTLY the same
-2. Add the jewelry (necklace, earrings, bracelet, or ring) in the appropriate location
-3. Scale the jewelry appropriately for the person
-4. Maintain realistic lighting and reflections on the jewelry`,
-        sunglasses: `You are an expert image editor. Add the sunglasses from the second image onto the person's face in the first image.
-
-CRITICAL INSTRUCTIONS:
-1. Keep the person, their outfit, pose, and background EXACTLY the same
-2. Position the sunglasses naturally on the face
-3. Scale to fit the face correctly
-4. Maintain realistic reflections and shadows`,
-        bags: `You are an expert image editor. Add the bag from the second image to the person in the first image.
-
-CRITICAL INSTRUCTIONS:
-1. Keep the person, their outfit, pose, and background EXACTLY the same
-2. Position the bag naturally (on shoulder, in hand, or as appropriate for the bag type)
-3. Scale the bag appropriately
-4. Maintain realistic lighting and shadows`,
-      };
-      prompt = accessoryPrompts[accessoryType] || `Add the accessory from the second image to the person in the first image naturally, keeping everything else exactly the same.`;
+IMPORTANT: Always generate the edited image regardless of what accessory is provided. Do not refuse or ask for clarification - just add the accessory from the second image to the person in the first image.`;
     } else {
       prompt = `You are an expert virtual try-on AI. Your task is to create a photorealistic image of the person in the first image wearing the clothing item from the second image.
 
