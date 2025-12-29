@@ -1,0 +1,78 @@
+import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Download, Share2, RotateCcw } from "lucide-react";
+
+interface ResultComparisonProps {
+  originalImage: string;
+  resultImage: string;
+  onReset: () => void;
+}
+
+const ResultComparison = ({
+  originalImage,
+  resultImage,
+  onReset,
+}: ResultComparisonProps) => {
+  const [showOriginal, setShowOriginal] = useState(false);
+
+  const handleDownload = () => {
+    const link = document.createElement("a");
+    link.href = resultImage;
+    link.download = "mirrorverse-try-on.png";
+    link.click();
+  };
+
+  return (
+    <div className="w-full max-w-4xl mx-auto">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+        <div className="space-y-2">
+          <h3 className="text-sm font-medium text-muted-foreground">Original</h3>
+          <div className="aspect-[3/4] rounded-2xl overflow-hidden border border-border bg-card">
+            <img
+              src={originalImage}
+              alt="Original"
+              className="w-full h-full object-cover"
+            />
+          </div>
+        </div>
+        <div className="space-y-2">
+          <h3 className="text-sm font-medium text-primary">Try-On Result</h3>
+          <div className="aspect-[3/4] rounded-2xl overflow-hidden border-2 border-primary/50 bg-card relative group">
+            <img
+              src={showOriginal ? originalImage : resultImage}
+              alt="Result"
+              className="w-full h-full object-cover transition-opacity"
+            />
+            <button
+              className="absolute inset-0 flex items-center justify-center bg-foreground/20 opacity-0 group-hover:opacity-100 transition-opacity"
+              onMouseDown={() => setShowOriginal(true)}
+              onMouseUp={() => setShowOriginal(false)}
+              onMouseLeave={() => setShowOriginal(false)}
+            >
+              <span className="text-sm font-medium bg-card/90 px-4 py-2 rounded-full">
+                Hold to see original
+              </span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div className="flex flex-wrap justify-center gap-4">
+        <Button variant="hero" onClick={handleDownload}>
+          <Download className="w-4 h-4" />
+          Download Result
+        </Button>
+        <Button variant="heroOutline">
+          <Share2 className="w-4 h-4" />
+          Share
+        </Button>
+        <Button variant="glass" onClick={onReset}>
+          <RotateCcw className="w-4 h-4" />
+          Try Another
+        </Button>
+      </div>
+    </div>
+  );
+};
+
+export default ResultComparison;
