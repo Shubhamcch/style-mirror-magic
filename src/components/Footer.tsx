@@ -1,6 +1,5 @@
-import { Heart } from "lucide-react";
+import { Sparkles, Heart } from "lucide-react";
 import { Link } from "react-router-dom";
-import mirriverselogo from "@/assets/mirriverse-logo.png";
 
 const Footer = () => {
   return (
@@ -9,12 +8,8 @@ const Footer = () => {
         <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
           <div className="col-span-1 md:col-span-2">
             <Link to="/" className="flex items-center gap-2 mb-4">
-              <div className="w-10 h-10 rounded-full overflow-hidden">
-                <img 
-                  src={mirriverselogo} 
-                  alt="MirriVerse Logo" 
-                  className="w-full h-full object-cover"
-                />
+              <div className="w-10 h-10 rounded-full bg-primary flex items-center justify-center">
+                <Sparkles className="w-5 h-5 text-primary-foreground" />
               </div>
               <span className="text-xl font-bold text-foreground">MirrorVerse</span>
             </Link>

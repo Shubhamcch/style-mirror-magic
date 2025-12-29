@@ -16,7 +16,6 @@ const ResultComparison = ({
 }: ResultComparisonProps) => {
   const [showOriginal, setShowOriginal] = useState(false);
   const [currentResult, setCurrentResult] = useState(resultImage);
-  const [imageHistory, setImageHistory] = useState<string[]>([resultImage]);
 
   const handleDownload = () => {
     const link = document.createElement("a");
@@ -26,17 +25,7 @@ const ResultComparison = ({
   };
 
   const handleAccessoryUpdate = (newImage: string) => {
-    setImageHistory(prev => [...prev, newImage]);
     setCurrentResult(newImage);
-  };
-
-  const handleUndo = () => {
-    if (imageHistory.length > 1) {
-      const newHistory = [...imageHistory];
-      newHistory.pop();
-      setImageHistory(newHistory);
-      setCurrentResult(newHistory[newHistory.length - 1]);
-    }
   };
 
   return (
@@ -44,21 +33,21 @@ const ResultComparison = ({
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
         <div className="space-y-2">
           <h3 className="text-sm font-medium text-muted-foreground">Original</h3>
-          <div className="aspect-[3/4] rounded-2xl overflow-hidden border border-border bg-card flex items-center justify-center">
+          <div className="aspect-[3/4] rounded-2xl overflow-hidden border border-border bg-card">
             <img
               src={originalImage}
               alt="Original"
-              className="max-w-full max-h-full object-contain"
+              className="w-full h-full object-cover"
             />
           </div>
         </div>
         <div className="space-y-2">
           <h3 className="text-sm font-medium text-primary">Try-On Result</h3>
-          <div className="aspect-[3/4] rounded-2xl overflow-hidden border-2 border-primary/50 bg-card relative group flex items-center justify-center">
+          <div className="aspect-[3/4] rounded-2xl overflow-hidden border-2 border-primary/50 bg-card relative group">
             <img
               src={showOriginal ? originalImage : currentResult}
               alt="Result"
-              className="max-w-full max-h-full object-contain transition-opacity"
+              className="w-full h-full object-cover transition-opacity"
             />
             <button
               className="absolute inset-0 flex items-center justify-center bg-foreground/20 opacity-0 group-hover:opacity-100 transition-opacity"
@@ -93,8 +82,6 @@ const ResultComparison = ({
       <AccessoryTryOn 
         outfitResultImage={currentResult} 
         onUpdateResult={handleAccessoryUpdate}
-        onUndo={handleUndo}
-        canUndo={imageHistory.length > 1}
       />
     </div>
   );
