@@ -79,7 +79,7 @@ const TryOn = () => {
       <Header />
 
       {step === "processing" && (
-        <ProcessingOverlay message="AI is fitting the outfit on you. This may take a few seconds..." />
+        <ProcessingOverlay message="Connecting to AI models (Kolors/IDM-VTON)... This may take 15-60 seconds for high-quality results." />
       )}
 
       <main className="pt-24 pb-20">
