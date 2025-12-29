@@ -1,33 +1,10 @@
-// Virtual Try-On API using Hugging Face Spaces
-// Using Kwai-Kolors/Kolors-Virtual-Try-On for production-quality results
-import { Client } from "@gradio/client";
+// Virtual Try-On API using Lovable Cloud AI
+import { supabase } from "@/integrations/supabase/client";
 
 export interface TryOnResult {
   success: boolean;
   resultImage?: string;
   error?: string;
-}
-
-// Primary: Kolors Virtual Try-On (high quality)
-const KOLORS_SPACE = "Kwai-Kolors/Kolors-Virtual-Try-On";
-
-// Fallback: Alternative spaces
-const FALLBACK_SPACES = [
-  "yisol/IDM-VTON",
-  "levihsu/OOTDiffusion"
-];
-
-async function fileToBlob(file: File): Promise<Blob> {
-  return new Blob([await file.arrayBuffer()], { type: file.type });
-}
-
-async function blobToBase64(blob: Blob): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onloadend = () => resolve(reader.result as string);
-    reader.onerror = reject;
-    reader.readAsDataURL(blob);
-  });
 }
 
 async function fileToBase64(file: File): Promise<string> {
@@ -39,226 +16,51 @@ async function fileToBase64(file: File): Promise<string> {
   });
 }
 
-// Try Kolors Virtual Try-On (best quality)
-async function tryKolorsTryOn(humanImage: File, clothImage: File): Promise<TryOnResult> {
-  console.log("Attempting Kolors Virtual Try-On...");
-  
-  try {
-    const client = await Client.connect(KOLORS_SPACE);
-    
-    const personBlob = await fileToBlob(humanImage);
-    const garmentBlob = await fileToBlob(clothImage);
-    
-    const result = await client.predict("/tryon", {
-      person_img: personBlob,
-      garment_img: garmentBlob,
-      seed: 0,
-      randomize_seed: true
-    });
-    
-    if (result.data && result.data[0]) {
-      // Result can be a URL or base64
-      const imageData = result.data[0];
-      let resultImage: string;
-      
-      if (typeof imageData === "string") {
-        resultImage = imageData;
-      } else if (imageData.url) {
-        resultImage = imageData.url;
-      } else if (imageData.path) {
-        // Fetch the image from the path
-        const response = await fetch(imageData.path);
-        const blob = await response.blob();
-        resultImage = await blobToBase64(blob);
-      } else {
-        throw new Error("Unknown result format");
-      }
-      
-      console.log("Kolors Try-On successful!");
-      return { success: true, resultImage };
-    }
-    
-    throw new Error("No result data received");
-  } catch (error) {
-    console.error("Kolors Try-On error:", error);
-    throw error;
-  }
-}
-
-// Try IDM-VTON as fallback
-async function tryIDMVTON(humanImage: File, clothImage: File): Promise<TryOnResult> {
-  console.log("Attempting IDM-VTON...");
-  
-  try {
-    const client = await Client.connect("yisol/IDM-VTON");
-    
-    const personBlob = await fileToBlob(humanImage);
-    const garmentBlob = await fileToBlob(clothImage);
-    
-    // IDM-VTON has a different API signature
-    const result = await client.predict("/tryon", [
-      { background: personBlob, layers: [], composite: null },
-      garmentBlob,
-      "upper_body", // garment type
-      true, // auto-mask
-      true, // auto-crop
-      30, // denoising steps
-      42  // seed
-    ]);
-    
-    if (result.data && result.data[0]) {
-      const imageData = result.data[0];
-      let resultImage: string;
-      
-      if (typeof imageData === "string") {
-        resultImage = imageData;
-      } else if (imageData.url) {
-        resultImage = imageData.url;
-      } else if (imageData.path) {
-        const response = await fetch(imageData.path);
-        const blob = await response.blob();
-        resultImage = await blobToBase64(blob);
-      } else {
-        throw new Error("Unknown result format");
-      }
-      
-      console.log("IDM-VTON successful!");
-      return { success: true, resultImage };
-    }
-    
-    throw new Error("No result data received");
-  } catch (error) {
-    console.error("IDM-VTON error:", error);
-    throw error;
-  }
-}
-
-// Main function that tries multiple spaces
+// Main function that uses Lovable Cloud AI for virtual try-on
 export async function performVirtualTryOn(
   humanImage: File,
   clothImage: File
 ): Promise<TryOnResult> {
-  const errors: string[] = [];
-  
-  // Try Kolors first (best quality)
   try {
-    return await tryKolorsTryOn(humanImage, clothImage);
-  } catch (error) {
-    errors.push(`Kolors: ${error instanceof Error ? error.message : "Unknown error"}`);
-  }
-  
-  // Try IDM-VTON as fallback
-  try {
-    return await tryIDMVTON(humanImage, clothImage);
-  } catch (error) {
-    errors.push(`IDM-VTON: ${error instanceof Error ? error.message : "Unknown error"}`);
-  }
-  
-  // If all API attempts fail, use enhanced client-side simulation
-  console.log("All APIs unavailable, using enhanced demo mode");
-  return enhancedSimulateTryOn(humanImage, clothImage);
-}
-
-// Enhanced simulation with better blending (fallback only)
-async function enhancedSimulateTryOn(
-  humanImage: File,
-  clothImage: File
-): Promise<TryOnResult> {
-  const humanBase64 = await fileToBase64(humanImage);
-  const clothBase64 = await fileToBase64(clothImage);
-
-  return new Promise((resolve) => {
-    const canvas = document.createElement("canvas");
-    const ctx = canvas.getContext("2d");
-
-    const humanImg = new Image();
-    humanImg.crossOrigin = "anonymous";
+    console.log("Starting virtual try-on with Lovable Cloud AI...");
     
-    humanImg.onload = () => {
-      // Use higher resolution for better quality
-      const scale = Math.max(1, 1024 / Math.max(humanImg.width, humanImg.height));
-      canvas.width = humanImg.width * scale;
-      canvas.height = humanImg.height * scale;
-      
-      if (ctx) {
-        // Enable high-quality rendering
-        ctx.imageSmoothingEnabled = true;
-        ctx.imageSmoothingQuality = "high";
-        
-        // Draw human image
-        ctx.drawImage(humanImg, 0, 0, canvas.width, canvas.height);
-        
-        // Load and overlay cloth with advanced blending
-        const clothImg = new Image();
-        clothImg.crossOrigin = "anonymous";
-        
-        clothImg.onload = () => {
-          // Calculate position for cloth overlay (upper body area)
-          const torsoY = canvas.height * 0.18;
-          const torsoHeight = canvas.height * 0.42;
-          const clothWidth = canvas.width * 0.65;
-          const clothX = (canvas.width - clothWidth) / 2;
-          
-          // Create a temporary canvas for cloth processing
-          const tempCanvas = document.createElement("canvas");
-          const tempCtx = tempCanvas.getContext("2d");
-          tempCanvas.width = clothWidth;
-          tempCanvas.height = torsoHeight;
-          
-          if (tempCtx) {
-            // Draw cloth on temp canvas
-            tempCtx.drawImage(clothImg, 0, 0, clothWidth, torsoHeight);
-            
-            // Apply soft edge mask for better blending
-            const gradient = ctx.createRadialGradient(
-              canvas.width / 2, torsoY + torsoHeight / 2, 0,
-              canvas.width / 2, torsoY + torsoHeight / 2, clothWidth / 2
-            );
-            gradient.addColorStop(0, "rgba(255, 255, 255, 1)");
-            gradient.addColorStop(0.7, "rgba(255, 255, 255, 0.95)");
-            gradient.addColorStop(1, "rgba(255, 255, 255, 0.3)");
-            
-            // Apply cloth with multiply blend for realistic look
-            ctx.globalCompositeOperation = "source-over";
-            ctx.globalAlpha = 0.92;
-            ctx.drawImage(clothImg, clothX, torsoY, clothWidth, torsoHeight);
-            
-            // Add subtle shadow for depth
-            ctx.globalCompositeOperation = "multiply";
-            ctx.globalAlpha = 0.1;
-            ctx.fillStyle = "#000000";
-            ctx.fillRect(clothX + 5, torsoY + 5, clothWidth - 10, torsoHeight - 10);
-            
-            ctx.globalCompositeOperation = "source-over";
-            ctx.globalAlpha = 1;
-          }
-          
-          resolve({
-            success: true,
-            resultImage: canvas.toDataURL("image/jpeg", 0.95)
-          });
-        };
-        
-        clothImg.onerror = () => {
-          resolve({
-            success: true,
-            resultImage: humanBase64
-          });
-        };
-        
-        clothImg.src = clothBase64;
+    // Convert images to base64
+    const humanBase64 = await fileToBase64(humanImage);
+    const clothBase64 = await fileToBase64(clothImage);
+    
+    console.log("Images converted, calling AI edge function...");
+    
+    // Call the edge function
+    const { data, error } = await supabase.functions.invoke("virtual-tryon", {
+      body: {
+        humanImage: humanBase64,
+        clothImage: clothBase64
       }
+    });
+    
+    if (error) {
+      console.error("Edge function error:", error);
+      throw new Error(error.message || "Failed to process try-on");
+    }
+    
+    if (!data.success || !data.resultImage) {
+      console.error("Try-on failed:", data.error);
+      throw new Error(data.error || "Failed to generate try-on result");
+    }
+    
+    console.log("Virtual try-on completed successfully!");
+    return {
+      success: true,
+      resultImage: data.resultImage
     };
     
-    humanImg.onerror = () => {
-      resolve({
-        success: false,
-        error: "Failed to process images"
-      });
+  } catch (error) {
+    console.error("Virtual try-on error:", error);
+    return {
+      success: false,
+      error: error instanceof Error ? error.message : "Unknown error occurred"
     };
-    
-    humanImg.src = humanBase64;
-  });
+  }
 }
 
 // Outfit recommendation data

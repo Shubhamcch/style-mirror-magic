@@ -1,0 +1,4 @@
+project_id = "rvmgahqpxsfzcmrphlsa"
+
+[functions.virtual-tryon]
+verify_jwt = false
